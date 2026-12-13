@@ -41,13 +41,13 @@ jobs:
         run: |
           passed=0
           for i in $(seq 10); do
-            if .tox/3.15/bin/python -m pytest tests/test_tox_uv_lock.py -k "$FILTER" -vv --color=no -p no:cacheprovider; then passed=$((passed + 1)); fi
+            if env -u CI -u GITHUB_ACTIONS .tox/3.15/bin/python -m pytest tests/test_tox_uv_lock.py -k "$FILTER" -vv --color=no -p no:cacheprovider; then passed=$((passed + 1)); fi
           done
           echo "passed $passed of 10"
           test "$passed" = 10
       - name: Lock runner test file
         if: ${{ !cancelled() }}
-        run: .tox/3.15/bin/python -m pytest tests/test_tox_uv_lock.py -q --color=no -p no:cacheprovider
+        run: env -u CI -u GITHUB_ACTIONS .tox/3.15/bin/python -m pytest tests/test_tox_uv_lock.py -q --color=no -p no:cacheprovider
   full:
     if: ${{ inputs.full }}
     name: full ${{ matrix.env }} ${{ matrix.os }}
