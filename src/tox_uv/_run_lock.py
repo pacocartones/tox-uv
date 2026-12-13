@@ -100,11 +100,10 @@ class UvVenvLockRunner(UvVenv, RunToxEnv):
 
     def _setup_env(self) -> None:
         super()._setup_env()
-        if getattr(self.options, "skip_env_install", False):
+        if skip := getattr(self.options, "skip_env_install", False):
             logging.warning("skip installing dependencies and package")
-            return
         install_pkg = getattr(self.options, "install_pkg", None)
-        if not getattr(self.options, "skip_uv_sync", False):
+        if not skip and not getattr(self.options, "skip_uv_sync", False):
             outcome = self.execute(
                 self._build_uv_sync_cmd(install_pkg),
                 stdin=StdinSource.OFF,
