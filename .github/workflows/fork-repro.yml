@@ -26,17 +26,11 @@ jobs:
       - name: Compare the release with the head
         run: |
           unset CI GITHUB_ACTIONS
-          mkdir "$RUNNER_TEMP/demo" && cd "$RUNNER_TEMP/demo"
+          set -x
+          mkdir demo && cd demo
           printf '[project]\nname = "demo"\nversion = "1"\nrequires-python = ">=3.11"\n' > pyproject.toml
-          printf '[testenv]\nrunner = uv-venv-lock-runner\npackage = skip\ncommands = python -c "import iniconfig"\n' > tox.ini
+          printf '[testenv]\nrunner = uv-venv-lock-runner\npackage = skip\ncommands = python --version\n' > tox.ini
           uv lock
-          for source in tox-uv-bare==1.39.0 "$GITHUB_WORKSPACE"; do
-            echo "=== $source"
-            rm -rf .tox
-            git -C "$GITHUB_WORKSPACE" status --short
-            uvx --with uv --with "$source" tox run -e py --notest --colored no
-            echo "--- add a dependency to the lock, then reuse the environment"
-            uv add --no-sync iniconfig
-            uvx --with uv --with "$source" tox run -e py --skip-env-install --colored no || echo "exit $?"
-            uv remove --no-sync iniconfig
-          done
+          uvx --with tox-uv==1.39.0 tox run -q -e py
+          uvx --with tox-uv==1.39.0 tox run -e py --skip-env-install 2>&1 | grep -oE 'uv-sync|skip installing.*'
+          uvx --with uv --with .. tox run -e py --skip-env-install 2>&1 | grep -oE 'uv-sync|skip installing.*'
