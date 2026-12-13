@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
@@ -100,9 +99,6 @@ class UvVenvLockRunner(UvVenv, RunToxEnv):
 
     def _setup_env(self) -> None:
         super()._setup_env()
-        if getattr(self.options, "skip_env_install", False):
-            logging.warning("skip installing dependencies and package")
-            return
         install_pkg = getattr(self.options, "install_pkg", None)
         if not getattr(self.options, "skip_uv_sync", False):
             outcome = self.execute(
