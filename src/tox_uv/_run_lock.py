@@ -100,9 +100,6 @@ class UvVenvLockRunner(UvVenv, RunToxEnv):
 
     def _setup_env(self) -> None:
         super()._setup_env()
-        if getattr(self.options, "skip_env_install", False):
-            logging.getLogger(__name__).warning("skip installing dependencies and package")
-            return
         install_pkg = getattr(self.options, "install_pkg", None)
         if not getattr(self.options, "skip_uv_sync", False):
             outcome = self.execute(
@@ -112,6 +109,9 @@ class UvVenvLockRunner(UvVenv, RunToxEnv):
                 show=self.options.verbosity > 2,  # ruff:ignore[magic-value-comparison] tox -v
             )
             outcome.assert_success()
+        if getattr(self.options, "skip_env_install", False):
+            logging.getLogger(__name__).warning("skip installing dependencies and package")
+            return
         if install_pkg is not None:
             path = Path(install_pkg)
             self._install(
