@@ -30,8 +30,8 @@ jobs:
           mkdir demo && cd demo
           printf '[testenv:a]\npackage = skip\nbase_python = 3.11\ncommands = python -c "import platform; print(platform.python_implementation())"\n' > cpython.ini
           sed 's/= 3.11/= pypy3.11/' cpython.ini > pypy.ini
-          uvx --with tox-uv==1.40.1 tox run -q -c cpython.ini --workdir base
-          uvx --with tox-uv==1.40.1 tox run -c pypy.ini --workdir base
-          uvx --with uv --with .. tox run -q -c cpython.ini --workdir head
-          uvx --with uv --with .. tox run -c pypy.ini --workdir head
-          uvx --with uv --with .. tox run -c pypy.ini --workdir head
+          uvx --with tox-uv==1.40.1 tox run -q -e a -c cpython.ini --workdir base
+          uvx --with tox-uv==1.40.1 tox run -e a -c pypy.ini --workdir base
+          uvx --with uv --with .. tox run -q -e a -c cpython.ini --workdir head
+          uvx --with uv --with .. tox run -e a -c pypy.ini --workdir head
+          uvx --with uv --with .. tox run -e a -c pypy.ini --workdir head
