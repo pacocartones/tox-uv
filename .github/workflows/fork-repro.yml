@@ -28,9 +28,10 @@ jobs:
           unset CI GITHUB_ACTIONS
           set -x
           mkdir demo && cd demo
-          printf '[project]\nname = "demo"\nversion = "1"\nrequires-python = ">=3.11"\n' > pyproject.toml
-          printf '[testenv]\nrunner = uv-venv-lock-runner\npackage = skip\ncommands = python --version\n' > tox.ini
-          uv lock
-          uvx --with tox-uv==1.39.0 tox run -q -e py
-          uvx --with tox-uv==1.39.0 tox run -e py --skip-env-install 2>&1 | grep -oE 'uv-sync|skip installing.*'
-          uvx --with uv --with .. tox run -e py --skip-env-install 2>&1 | grep -oE 'uv-sync|skip installing.*'
+          printf '[testenv:a]\npackage = skip\nbase_python = 3.11\ncommands = python -c "import platform; print(platform.python_implementation())"\n' > cpython.ini
+          sed 's/= 3.11/= pypy3.11/' cpython.ini > pypy.ini
+          uvx --with tox-uv==1.40.1 tox run -q -c cpython.ini --workdir base
+          uvx --with tox-uv==1.40.1 tox run -c pypy.ini --workdir base
+          uvx --with uv --with .. tox run -q -c cpython.ini --workdir head
+          uvx --with uv --with .. tox run -c pypy.ini --workdir head
+          uvx --with uv --with .. tox run -c pypy.ini --workdir head
